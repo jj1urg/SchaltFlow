@@ -513,7 +513,7 @@ export default function HomePage({
 
                       <div className="project-actions">
                         {isEditing ? (
-                          <>
+                          <div className="project-actions-secondary">
                             <button
                               type="button"
                               className="mini-btn"
@@ -532,49 +532,51 @@ export default function HomePage({
                               <X size={13} />
                               <span>取消</span>
                             </button>
-                          </>
+                          </div>
                         ) : (
                           <>
                             <a
                               href={getAppEditorUrl(proj.appType, proj.id)}
-                              className={`mini-btn ${proj.appType === 'analog' ? 'open-analog' : 'open-logic'}`}
+                              className={`mini-btn project-open-btn ${proj.appType === 'analog' ? 'open-analog' : 'open-logic'}`}
                             >
                               <span>エディタで開く</span>
                               <ArrowUpRight size={13} />
                             </a>
-                            <button
-                              type="button"
-                              className="mini-btn"
-                              disabled={isBusy}
-                              onClick={() => {
-                                setEditingId(proj.id);
-                                setEditingName(proj.name);
-                              }}
-                              title="名前を変更"
-                            >
-                              <Pencil size={13} />
-                              <span>名前変更</span>
-                            </button>
-                            <button
-                              type="button"
-                              className="mini-btn"
-                              disabled={isBusy}
-                              onClick={() => void handleDuplicate(proj)}
-                              title="プロジェクトを複製"
-                            >
-                              <Copy size={13} />
-                              <span>複製</span>
-                            </button>
-                            <button
-                              type="button"
-                              className="mini-btn danger"
-                              disabled={isBusy}
-                              onClick={() => void handleDelete(proj)}
-                              title="プロジェクトを削除"
-                            >
-                              <Trash2 size={13} />
-                              <span>削除</span>
-                            </button>
+                            <div className="project-actions-secondary">
+                              <button
+                                type="button"
+                                className="mini-btn"
+                                disabled={isBusy}
+                                onClick={() => {
+                                  setEditingId(proj.id);
+                                  setEditingName(proj.name);
+                                }}
+                                title="名前を変更"
+                              >
+                                <Pencil size={13} />
+                                <span>名前変更</span>
+                              </button>
+                              <button
+                                type="button"
+                                className="mini-btn"
+                                disabled={isBusy}
+                                onClick={() => void handleDuplicate(proj)}
+                                title="プロジェクトを複製"
+                              >
+                                <Copy size={13} />
+                                <span>複製</span>
+                              </button>
+                              <button
+                                type="button"
+                                className="mini-btn danger"
+                                disabled={isBusy}
+                                onClick={() => void handleDelete(proj)}
+                                title="プロジェクトを削除"
+                              >
+                                <Trash2 size={13} />
+                                <span>削除</span>
+                              </button>
+                            </div>
                           </>
                         )}
                       </div>

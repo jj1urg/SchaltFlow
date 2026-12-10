@@ -61,7 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="hub-footer-inner">
           <span>SchaltFlow Suite — Local-First Circuit &amp; Logic Workbench</span>
           <span>
-            Powered by Cloudflare Workers, D1 &amp; R2 ·{' '}
+            Powered by Cloudflare Workers &amp; D1 ·{' '}
             <a
               href="https://github.com/jj1urg/SchaltFlow"
               target="_blank"
@@ -73,6 +73,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </span>
         </div>
       </footer>
+
+      {/* Mobile Touch Bottom Quick-Switch Dock */}
+      <nav className="mobile-bottom-dock" aria-label="モバイルアプリ切替">
+        <a href="/" className="dock-item active" aria-current="page">
+          <Workflow size={18} />
+          <span>ハブ</span>
+        </a>
+        <a href="/logic/" className="dock-item logic">
+          <Cpu size={18} />
+          <span>Logic</span>
+        </a>
+        <a href="/analog/" className="dock-item analog">
+          <Activity size={18} />
+          <span>Analog</span>
+        </a>
+      </nav>
     </div>
   );
 }

@@ -12,11 +12,19 @@ export default defineConfig({
     htmlAttrs: { lang: 'ja' },
     meta: [
       {
+        name: 'viewport',
+        content: 'width=device-width, initial-scale=1.0, viewport-fit=cover',
+      },
+      {
         name: 'description',
         content:
           'SchaltFlow Logic（論理回路シミュレータ）・SchaltFlow Analog（出版品質電気回路図エディタ）を統合管理するダッシュボード＆任意クラウド同期ハブ。',
       },
       { name: 'theme-color', content: '#0b1120' },
+      { name: 'mobile-web-app-capable', content: 'yes' },
+      { name: 'apple-mobile-web-app-capable', content: 'yes' },
+      { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
+      { name: 'apple-mobile-web-app-title', content: 'SchaltFlow' },
       { property: 'og:type', content: 'website' },
       { property: 'og:site_name', content: 'SchaltFlow' },
       { property: 'og:locale', content: 'ja_JP' },

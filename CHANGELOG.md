@@ -4,6 +4,20 @@
 
 ---
 
+## 2026-12-11 — v0.2-r0.0 スマートフォン・タブレット向けタッチデバイス UI 対応
+
+### 実施内容
+
+- **スマホ・タブレット向け 3 軸レスポンシブ＆タッチ UI 対応** (`void.config.ts`, `pages/layout.tsx`, `pages/index.tsx`, `src/styles.css`):
+  - `viewport-fit=cover`・`100dvh`・`env(safe-area-inset-*)` に対応し、iPhone ノッチ / Dynamic Island・iPad ホームインジケータ環境でも表示崩れを防ぎました。
+  - タッチデバイス (`pointer: coarse`) で 40〜48px のタップ領域確保、`touch-action: manipulation`、`hover: none` 時のホバー残留防止、入力欄 `font-size: 16px`（iOS Safari 自動ズーム防止）を適用しました。
+  - **タブレット幅 (`641px〜1024px`)**: Logic / Analog の 2 列グリッド＋将来カード全幅配置と横伸びクォータバーを構成しました。
+  - **スマホ縦画面 (`<= 640px`)**: 画面下部に親指で切替できるモバイルボトムドック（ハブ / Logic / Analog）を追加し、OAuth ボタン全幅化・フィルタ 3 等分・プロジェクト行の「エディタで開く」全幅ボタンと補助操作 3 等分分離（誤タップ防止）を実装しました。
+  - **スマホ横画面 (`max-height: 520px` + タッチ)**: スリムヘッダー・2 列カード・ボトムドック自動退避で限られた縦幅を最大限活用します。
+  - フッターの表記を現在の実構成に合わせて `Powered by Cloudflare Workers & D1` に更新しました。
+
+---
+
 ## 2026-12-11 — v0.1-r2.1 Cloudflare ルート・公開設定を `void.config.ts` / `void.lock.json` へ同期
 
 ### 実施内容
