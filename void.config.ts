@@ -74,5 +74,13 @@ export default defineConfig({
   },
   cloudflare: {
     name: 'schaltflow',
+    workers_dev: false,
+    preview_urls: true,
+    routes: [
+      {
+        pattern: 'schaltflow.arrow-xt.com/*',
+        zone_name: 'arrow-xt.com',
+      },
+    ],
   },
 });

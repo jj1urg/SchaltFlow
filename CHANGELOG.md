@@ -4,6 +4,15 @@
 
 ---
 
+## 2026-12-11 — v0.1-r2.1 Cloudflare ルート・公開設定を `void.config.ts` / `void.lock.json` へ同期
+
+### 実施内容
+
+- **Cloudflare Workers ルート・公開設定の明示化** (`void.config.ts`, `void.lock.json`):
+  - 本番の Workers Route (`schaltflow.arrow-xt.com/*`, `zone_name: 'arrow-xt.com'`) と `workers_dev: false` / `preview_urls: true` を `void.config.ts` に明示し、`void deploy` および Cloudflare Workers Builds との設定整合を確保しました。
+
+---
+
 ## 2026-12-10 — v0.1-r2.0 OAuth トークン暗号化 (`encryptOAuthTokens: true`)・OGP 画像・PNG ファビコン追加
 
 ### 実施内容
