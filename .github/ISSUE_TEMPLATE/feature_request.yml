@@ -1,0 +1,15 @@
+name: 機能要望・ご意見 (Feature Request / Feedback)
+description: SchaltFlow ダッシュボードやアカウント・同期機能に関するご要望をお寄せください
+labels: ['enhancement']
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: ご要望・ご意見の内容
+      description: どのような機能や改善があると嬉しいかご記入ください。
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: 補足・利用シーン（任意）

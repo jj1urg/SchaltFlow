@@ -1,0 +1,43 @@
+{
+  "name": "schaltflow",
+  "version": "0.1.0-r0.0",
+  "private": true,
+  "description": "SchaltFlow Suite — Unified Dashboard, OAuth Auth & Cloud Sync Hub",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jj1urg/SchaltFlow.git"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp build",
+    "preview": "vp preview",
+    "check": "vp check",
+    "lint": "vp lint",
+    "fmt": "vp fmt",
+    "test": "vp test run",
+    "test:watch": "vp test",
+    "prepare": "void prepare",
+    "db:generate": "void db generate",
+    "deploy": "void deploy"
+  },
+  "dependencies": {
+    "@void/react": "1.14.0",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "typescript": "^5.8.3",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
+    "vite-plus": "1.9.0",
+    "void": "1.14.0"
+  },
+  "overrides": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0"
+  }
+}

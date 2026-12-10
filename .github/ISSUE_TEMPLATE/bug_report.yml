@@ -1,0 +1,26 @@
+name: 不具合報告 (Bug Report)
+description: ダッシュボード・OAuth ログイン・クラウド同期 API の不具合を報告します
+labels: ['bug']
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: 発生している問題
+      description: 何が起きたか、期待する動作とどう異なるかを簡潔にご記入ください。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現手順
+      description: 問題を再現するための手順をご記入ください。
+  - type: input
+    id: version
+    attributes:
+      label: アプリバージョン
+      placeholder: '例: v0.1-r0.0'
+  - type: input
+    id: environment
+    attributes:
+      label: ご利用環境（任意）
+      placeholder: '例: macOS / Chrome'
