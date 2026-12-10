@@ -1,5 +1,7 @@
 import { defineConfig } from 'void/config';
 
+const isPreviewBuild = process.env.CLOUDFLARE_PREVIEW_BUILD === 'true';
+
 export default defineConfig({
   target: 'cloudflare',
   auth: {
@@ -84,11 +86,15 @@ export default defineConfig({
     name: 'schaltflow',
     workers_dev: false,
     preview_urls: true,
-    routes: [
-      {
-        pattern: 'schaltflow.arrow-xt.com/*',
-        zone_name: 'arrow-xt.com',
-      },
-    ],
+    ...(isPreviewBuild
+      ? {}
+      : {
+          routes: [
+            {
+              pattern: 'schaltflow.arrow-xt.com/*',
+              zone_name: 'arrow-xt.com',
+            },
+          ],
+        }),
   },
 });

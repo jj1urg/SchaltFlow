@@ -15,12 +15,6 @@
     "name": "schaltflow",
     "workers_dev": false,
     "preview_urls": true,
-    "routes": [
-      {
-        "pattern": "schaltflow.arrow-xt.com/*",
-        "zone_name": "arrow-xt.com"
-      }
-    ],
     "account_id": "1c23c533778bea0230f1270d9d5dcd71",
     "compatibility_date": "2026-03-24",
     "d1_databases": [
@@ -30,7 +24,13 @@
         "database_id": "41bbcb1e-fdc6-4d0a-9558-00b768e0aac3",
         "migrations_dir": "./db/migrations"
       }
+    ],
+    "routes": [
+      {
+        "pattern": "schaltflow.arrow-xt.com/*",
+        "zone_name": "arrow-xt.com"
+      }
     ]
   },
-  "text": "{\n  \"name\": \"schaltflow\",\n  \"workers_dev\": false,\n  \"preview_urls\": true,\n  \"routes\": [\n    {\n      \"pattern\": \"schaltflow.arrow-xt.com/*\",\n      \"zone_name\": \"arrow-xt.com\"\n    }\n  ],\n  \"account_id\": \"1c23c533778bea0230f1270d9d5dcd71\",\n  \"compatibility_date\": \"2026-03-24\",\n  \"d1_databases\": [\n    {\n      \"binding\": \"DB\",\n      \"database_name\": \"schaltflow-db\",\n      \"database_id\": \"41bbcb1e-fdc6-4d0a-9558-00b768e0aac3\",\n      \"migrations_dir\": \"./db/migrations\"\n    }\n  ]\n}\n"
+  "text": "{\n  \"name\": \"schaltflow\",\n  \"workers_dev\": false,\n  \"preview_urls\": true,\n  \"account_id\": \"1c23c533778bea0230f1270d9d5dcd71\",\n  \"compatibility_date\": \"2026-03-24\",\n  \"d1_databases\": [\n    {\n      \"binding\": \"DB\",\n      \"database_name\": \"schaltflow-db\",\n      \"database_id\": \"41bbcb1e-fdc6-4d0a-9558-00b768e0aac3\",\n      \"migrations_dir\": \"./db/migrations\"\n    }\n  ],\n  \"routes\": [\n    {\n      \"pattern\": \"schaltflow.arrow-xt.com/*\",\n      \"zone_name\": \"arrow-xt.com\"\n    }\n  ]\n}\n"
 }

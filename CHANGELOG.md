@@ -4,6 +4,15 @@
 
 ---
 
+## 2026-12-11 — v0.2-r0.1 プレビュービルド時に本番ルート (`triggers`) を除外
+
+### 実施内容
+
+- **プレビューデプロイ対応** (`void.config.ts`):
+  - `CLOUDFLARE_PREVIEW_BUILD=true` 時は `cloudflare.routes`（`triggers`）を出力しないよう分岐し、`npx cf previews deploy --prebuilt` での Cloudflare Workers Preview デプロイに対応しました。
+
+---
+
 ## 2026-12-11 — v0.2-r0.0 スマートフォン・タブレット向けタッチデバイス UI 対応
 
 ### 実施内容
