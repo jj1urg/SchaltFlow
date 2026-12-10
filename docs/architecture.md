@@ -26,7 +26,7 @@ generated:
 Cloudflare Workers Free + D1 の日次無料枠ハードストップ範囲内（課金リスク 0）で安全に運用するため、R2 (`void/storage`) は使用せず D1 単体で完結させています。
 
 - **D1 (`db/schema.ts` + `@auth-schema`)**:
-  - Better Auth 管理テーブル（`user`, `session`, `account`, `verification`）
+  - Better Auth 管理テーブル（`user`, `session`, `account`, `verification`）。`auth.ts` で `account.encryptOAuthTokens: true` を有効化し、D1 保存時の OAuth トークンを `BETTER_AUTH_SECRET` で暗号化しています。
   - `projects`（`id`, `user_id`, `app_type`, `name`, `revision`, `content_sha256`, `raw_bytes`, `gzip_bytes`, `created_at`, `updated_at`）— 一覧取得やクォータ集計はこの軽量テーブルのみ参照
   - `project_blobs`（`project_id` PK FK → `projects.id` `ON DELETE CASCADE`, `gzip_base64`, `updated_at`）— gzip 圧縮＋Base64 化した実体データ専用テーブル
   - `share_links`（将来の読み取り専用共有 URL `/s/:id` 向け拡張テーブル）

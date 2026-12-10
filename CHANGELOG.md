@@ -4,6 +4,17 @@
 
 ---
 
+## 2026-12-10 — v0.1-r2.0 OAuth トークン暗号化 (`encryptOAuthTokens: true`)・OGP 画像・PNG ファビコン追加
+
+### 実施内容
+
+- **OAuth トークン保存時の暗号化を有効化** (`auth.ts`, `docs/architecture.md`):
+  - Better Auth の `account.encryptOAuthTokens: true` を有効化し、D1 の `account` テーブルに保存される OAuth `accessToken` / `refreshToken` / `idToken` を `BETTER_AUTH_SECRET` で自動暗号化して保存するようにしました。
+- **OGP プレビュー画像・PNG アイコン追加** (`public/og-image.png`, `public/favicon-32.png`, `public/apple-touch-icon.png`, `public/icon-192.png`, `public/icon-512.png`, `void.config.ts`):
+  - `SchaltFlow Logic`・`SchaltFlow Analog` とデザイン言語を統一した統合ハブ向け 1200×630 24-bit RGB sRGB OGP 画像 (`og-image.png`) と各サイズ PNG アイコンを作成し、`og:image` / `twitter:image` / `apple-touch-icon` / PNG `icon` リンクおよび配信ヘッダを `void.config.ts` へ設定しました。
+
+---
+
 ## 2026-12-10 — v0.1-r1.0 D1 単独ストレージ構成へ移行（R2 依存除去・Workers Free ハードストップ対応）
 
 ### 実施内容
