@@ -1,13 +1,19 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { gunzipToUtf8, gzipUtf8 } from '../src/lib/compression';
+import {
+  base64ToUint8Array,
+  gunzipBase64ToUtf8,
+  gunzipToUtf8,
+  gzipUtf8,
+  uint8ArrayToBase64,
+} from '../src/lib/compression';
 import { buildFeedbackIssueUrl } from '../src/lib/feedback';
 import {
-  buildProjectR2Key,
   formatBytes,
   getAppEditorUrl,
   MAX_PROJECT_GZIP_BYTES,
   MAX_PROJECT_RAW_BYTES,
   MAX_PROJECTS_PER_USER,
+  MAX_USER_TOTAL_GZIP_BYTES,
   MAX_USER_TOTAL_RAW_BYTES,
   sanitizeProjectName,
   validateProjectPayloadSize,
@@ -15,8 +21,9 @@ import {
 } from '../src/lib/quota';
 import { formatAppVersion } from '../src/lib/version';
 
-describe('R2 Quota Guardrails & Helpers', () => {
-  it('enforces per-project raw and gzip size limits', () => {
+describe('D1 Quota Guardrails & Helpers', () => {
+  it('enforces per-project raw and gzip size limits (safe under D1 1 MB row cap)', () => {
+    expect(MAX_PROJECT_GZIP_BYTES).toBe(512 * 1024);
     expect(validateProjectPayloadSize(1024, 256)).toEqual({ ok: true });
 
     const tooBigRaw = validateProjectPayloadSize(MAX_PROJECT_RAW_BYTES + 1, 100_000);
@@ -28,13 +35,15 @@ describe('R2 Quota Guardrails & Helpers', () => {
     if (!tooBigGzip.ok) expect(tooBigGzip.code).toBe('PAYLOAD_TOO_LARGE');
   });
 
-  it('enforces per-account project count and total storage limits accurately on create and update', () => {
+  it('enforces per-account project count, raw bytes, and gzip bytes limits on create and update', () => {
     // Creating 50th project succeeds, 51st fails
     expect(
       validateUserQuota({
         currentCount: MAX_PROJECTS_PER_USER - 1,
         currentTotalRawBytes: 100_000,
         nextRawBytes: 50_000,
+        currentTotalGzipBytes: 20_000,
+        nextGzipBytes: 10_000,
         isCreating: true,
       }),
     ).toEqual({ ok: true });
@@ -55,24 +64,38 @@ describe('R2 Quota Guardrails & Helpers', () => {
         currentTotalRawBytes: MAX_USER_TOTAL_RAW_BYTES,
         nextRawBytes: 100_000,
         replacingRawBytes: 120_000,
+        currentTotalGzipBytes: MAX_USER_TOTAL_GZIP_BYTES,
+        nextGzipBytes: 20_000,
+        replacingGzipBytes: 30_000,
         isCreating: false,
       }),
     ).toEqual({ ok: true });
 
-    // Exceeding total bytes on update fails
-    const overBytes = validateUserQuota({
+    // Exceeding total raw bytes on update fails
+    const overRawBytes = validateUserQuota({
       currentCount: 10,
       currentTotalRawBytes: MAX_USER_TOTAL_RAW_BYTES - 100,
       nextRawBytes: 500,
       replacingRawBytes: 100,
       isCreating: false,
     });
-    expect(overBytes.ok).toBe(false);
-    if (!overBytes.ok) expect(overBytes.code).toBe('QUOTA_EXCEEDED');
+    expect(overRawBytes.ok).toBe(false);
+    if (!overRawBytes.ok) expect(overRawBytes.code).toBe('QUOTA_EXCEEDED');
+
+    // Exceeding total gzip bytes fails
+    const overGzipBytes = validateUserQuota({
+      currentCount: 10,
+      currentTotalRawBytes: 1_000_000,
+      nextRawBytes: 200_000,
+      currentTotalGzipBytes: MAX_USER_TOTAL_GZIP_BYTES - 1024,
+      nextGzipBytes: 2048,
+      isCreating: true,
+    });
+    expect(overGzipBytes.ok).toBe(false);
+    if (!overGzipBytes.ok) expect(overGzipBytes.code).toBe('QUOTA_EXCEEDED');
   });
 
-  it('builds deterministic R2 keys, editor URLs, sanitized names, and byte labels', () => {
-    expect(buildProjectR2Key('u_1', 'logic', 'p_abc')).toBe('projects/u_1/logic/p_abc.json.gz');
+  it('builds editor URLs, sanitized names, and byte labels', () => {
     expect(getAppEditorUrl('logic')).toBe('/logic/');
     expect(getAppEditorUrl('analog', 'proj-123')).toBe('/analog/?project=proj-123');
     expect(sanitizeProjectName('   My   Circuit \n Name  ')).toBe('My Circuit Name');
@@ -83,8 +106,8 @@ describe('R2 Quota Guardrails & Helpers', () => {
   });
 });
 
-describe('Gzip Compression & SHA-256 Hashing', () => {
-  it('round-trips UTF-8 Japanese circuit JSON via Web CompressionStream with stable SHA-256', async () => {
+describe('Gzip + Base64 Compression & SHA-256 Hashing', () => {
+  it('round-trips UTF-8 Japanese circuit JSON via gzip and Base64 with stable SHA-256', async () => {
     const sample = JSON.stringify({
       version: 1,
       name: '半加算器デモ回路',
@@ -100,6 +123,10 @@ describe('Gzip Compression & SHA-256 Hashing', () => {
 
     const restored = await gunzipToUtf8(a.gzipped);
     expect(restored).toBe(sample);
+
+    const b64 = uint8ArrayToBase64(a.gzipped);
+    expect(base64ToUint8Array(b64)).toEqual(a.gzipped);
+    expect(await gunzipBase64ToUtf8(b64)).toBe(sample);
   });
 });
 

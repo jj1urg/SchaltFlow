@@ -14,7 +14,6 @@ export const projects = sqliteTable(
     contentSha256: text('content_sha256').notNull(),
     rawBytes: integer('raw_bytes').notNull(),
     gzipBytes: integer('gzip_bytes').notNull(),
-    r2Key: text('r2_key').notNull().unique(),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
   },
@@ -23,6 +22,18 @@ export const projects = sqliteTable(
     index('idx_projects_user_app').on(table.userId, table.appType),
   ],
 );
+
+/**
+ * Separated gzipped JSON payload table so metadata listings and quota queries on `projects`
+ * never scan or transfer large Base64 blobs in D1.
+ */
+export const projectBlobs = sqliteTable('project_blobs', {
+  projectId: text('project_id')
+    .primaryKey()
+    .references(() => projects.id, { onDelete: 'cascade' }),
+  gzipBase64: text('gzip_base64').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+});
 
 /**
  * Phase 2 extension table for read-only snapshot URL sharing (/s/:id).
@@ -35,7 +46,7 @@ export const shareLinks = sqliteTable(
     projectId: text('project_id')
       .notNull()
       .references(() => projects.id, { onDelete: 'cascade' }),
-    r2SnapshotKey: text('r2_snapshot_key').notNull(),
+    gzipBase64: text('gzip_base64').notNull(),
     createdAt: integer('created_at').notNull(),
     revokedAt: integer('revoked_at'),
   },
@@ -44,3 +55,5 @@ export const shareLinks = sqliteTable(
 
 export type ProjectRow = typeof projects.$inferSelect;
 export type NewProjectRow = typeof projects.$inferInsert;
+export type ProjectBlobRow = typeof projectBlobs.$inferSelect;
+export type NewProjectBlobRow = typeof projectBlobs.$inferInsert;

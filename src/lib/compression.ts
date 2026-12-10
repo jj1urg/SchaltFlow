@@ -68,3 +68,30 @@ export async function gunzipToUtf8(
   const raw = await readStreamToUint8Array(readable);
   return textDecoder.decode(raw);
 }
+
+const BASE64_CHUNK_SIZE = 0x8000;
+
+/** Encode binary bytes into Base64 safely without Node Buffer or call-stack overflow. */
+export function uint8ArrayToBase64(bytes: Uint8Array): string {
+  let binary = '';
+  for (let i = 0; i < bytes.byteLength; i += BASE64_CHUNK_SIZE) {
+    const slice = bytes.subarray(i, Math.min(i + BASE64_CHUNK_SIZE, bytes.byteLength));
+    binary += String.fromCharCode(...slice);
+  }
+  return btoa(binary);
+}
+
+/** Decode a Base64 string back into a Uint8Array. */
+export function base64ToUint8Array(base64: string): Uint8Array {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+/** Decompress a Base64-encoded gzip payload back into a UTF-8 string. */
+export async function gunzipBase64ToUtf8(base64: string): Promise<string> {
+  return gunzipToUtf8(base64ToUint8Array(base64));
+}

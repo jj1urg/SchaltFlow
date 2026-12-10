@@ -1,4 +1,4 @@
-import { projects, type ProjectRow } from '@schema';
+import { projectBlobs, projects, type ProjectBlobRow, type ProjectRow } from '@schema';
 import { and, desc, eq, sql } from 'void/db';
 import { db } from 'void/db';
 import {
@@ -6,6 +6,7 @@ import {
   MAX_PROJECT_GZIP_BYTES,
   MAX_PROJECT_RAW_BYTES,
   MAX_PROJECTS_PER_USER,
+  MAX_USER_TOTAL_GZIP_BYTES,
   MAX_USER_TOTAL_RAW_BYTES,
   type ProjectMetaDto,
   type QuotaSummary,
@@ -41,6 +42,7 @@ export async function getUserQuota(userId: string): Promise<QuotaSummary> {
     usedRawBytes: Number(agg?.rawBytes ?? 0),
     usedGzipBytes: Number(agg?.gzipBytes ?? 0),
     maxTotalRawBytes: MAX_USER_TOTAL_RAW_BYTES,
+    maxTotalGzipBytes: MAX_USER_TOTAL_GZIP_BYTES,
     maxProjectRawBytes: MAX_PROJECT_RAW_BYTES,
     maxProjectGzipBytes: MAX_PROJECT_GZIP_BYTES,
   };
@@ -67,6 +69,16 @@ export async function getOwnedProject(
     .select()
     .from(projects)
     .where(and(eq(projects.id, projectId), eq(projects.userId, userId)))
+    .limit(1);
+
+  return row ?? null;
+}
+
+export async function getProjectBlob(projectId: string): Promise<ProjectBlobRow | null> {
+  const [row] = await db
+    .select()
+    .from(projectBlobs)
+    .where(eq(projectBlobs.projectId, projectId))
     .limit(1);
 
   return row ?? null;

@@ -6,15 +6,15 @@
   - **SchaltFlow Logic**: https://schaltflow.arrow-xt.com/logic/
   - **SchaltFlow Analog**: https://schaltflow.arrow-xt.com/analog/
 
-[Void Framework](https://void.cloud)（Vite+ + React 19 + Cloudflare Workers + D1 + R2 + Better Auth）で構築された、SchaltFlow エコシステムの統合ハブです。
+[Void Framework](https://void.cloud)（Vite+ + React 19 + Cloudflare Workers + D1 + Better Auth）で構築された、SchaltFlow エコシステムの統合ハブです。
 
 ## 主な機能
 
 - **アプリランチャー**: SchaltFlow Logic・SchaltFlow Analog（および将来の Digital）へワンクリック遷移
 - **パスワードレス OAuth 認証**: GitHub / Google OAuth のみ（パスワード保存ゼロ、同一オリジン Host-Only Cookie）
 - **クラウドプロジェクト管理 ＆ 同期 REST API (`/api/me`, `/api/projects/*`)**:
-  - プロジェクト一覧・アプリ別フィルタ・検索・名前変更（D1 のみ更新）・複製・削除
-  - R2 圧迫防止ガードレール（gzip 圧縮保存・SHA-256 差分スキップ・1 件 5 MB / gzip 1 MB 上限・1 アカウント 50 件 / 合計 50 MB 上限・楽観的ロック `409 Conflict`）
+  - プロジェクト一覧・アプリ別フィルタ・検索・名前変更（メタデータのみ更新）・複製・削除
+  - D1 完結・無料枠保護ガードレール（`project_blobs` テーブル分離・gzip 圧縮保存・SHA-256 差分スキップ・1 件 5 MB / gzip 512 KB 上限・1 アカウント 50 件 / 非圧縮合計 50 MB / gzip 合計 10 MB 上限・楽観的ロック `409 Conflict`）
 
 ## クイックスタート
 

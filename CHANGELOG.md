@@ -4,6 +4,22 @@
 
 ---
 
+## 2026-12-10 — v0.1-r1.0 D1 単独ストレージ構成へ移行（R2 依存除去・Workers Free ハードストップ対応）
+
+### 実施内容
+
+- **D1 スキーマ再構成 (`db/schema.ts`, `db/migrations/`)**:
+  - R2 依存（`void/storage`、`projects.r2_key`、`share_links.r2_snapshot_key`）を完全に除去し、Workers Free + D1 無料枠のハードストップ範囲内で完結する構成へ移行しました。
+  - プロジェクト一覧・クォータ集計時に大きなペイロードを読み込まないよう、gzip 圧縮＋Base64 エンコードした実体データ専用の `project_blobs` テーブル（`ON DELETE CASCADE`）を分離追加しました。
+- **圧縮・クォータ保護強化 (`src/lib/compression.ts`, `src/lib/quota.ts`, `src/lib/projectService.ts`)**:
+  - Workers / ブラウザ / Node 共通で安全に動作するチャンク分割 Base64 エンコード／デコードおよび `gunzipBase64ToUtf8` を追加しました。
+  - D1 の 1 行 1 MB 上限および 500 MB DB 上限に対し安全余裕を持たせるため、1 件あたりの gzip 上限を **512 KB**（Base64 約 683 KB）、1 アカウントあたりの gzip 合計上限を **10 MB** に設定しました。
+- **同期 REST API・ダッシュボード UI・テスト更新 (`routes/api/projects/*`, `pages/index.tsx`, `tests/hub.test.ts`, `docs/`)**:
+  - `POST /api/projects`、`GET/PUT/PATCH/DELETE /api/projects/:id`、`POST /api/projects/:id/duplicate` をすべて D1 (`projects` + `project_blobs`) 完結へ書き換え、`PUT` 時は楽観的ロック確認を先に実行してからペイロード更新を行う安全な順序へ改善しました。
+  - ダッシュボードのクォータ表示・ドキュメント・ユニットテストを更新しました。
+
+---
+
 ## 2026-12-10 — v0.1-r0.0 SchaltFlow Hub 初期実装（Void Framework・GitHub/Google OAuth・D1＋R2 同期 API・ダッシュボード UI）
 
 ### 実施内容

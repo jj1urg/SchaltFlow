@@ -1,11 +1,15 @@
-import { projects } from '@schema';
+import { projectBlobs, projects } from '@schema';
 import { defineHandler } from 'void';
 import { requireAuth } from 'void/auth';
 import { and, db, eq } from 'void/db';
-import { storage } from 'void/storage';
 import { z } from 'zod';
-import { gunzipToUtf8, gzipUtf8 } from '../../../src/lib/compression';
-import { getOwnedProject, getUserQuota, toProjectDto } from '../../../src/lib/projectService';
+import { gunzipBase64ToUtf8, gzipUtf8, uint8ArrayToBase64 } from '../../../src/lib/compression';
+import {
+  getOwnedProject,
+  getProjectBlob,
+  getUserQuota,
+  toProjectDto,
+} from '../../../src/lib/projectService';
 import {
   sanitizeProjectName,
   validateProjectPayloadSize,
@@ -32,12 +36,12 @@ export const GET = defineHandler(async (c) => {
     return c.json({ error: 'プロジェクトが見つかりません。' }, 404);
   }
 
-  const obj = await storage.get(existing.r2Key);
-  if (!obj) {
+  const blob = await getProjectBlob(existing.id);
+  if (!blob) {
     return c.json({ error: 'プロジェクトデータ実体が見つかりません。' }, 404);
   }
 
-  const rawJson = await gunzipToUtf8(await obj.arrayBuffer());
+  const rawJson = await gunzipBase64ToUtf8(blob.gzipBase64);
   const data = JSON.parse(rawJson) as unknown;
 
   c.header('ETag', `"rev-${existing.revision}-${existing.contentSha256.slice(0, 12)}"`);
@@ -79,7 +83,7 @@ export const PUT = defineHandler.withValidator({
   const serialized = JSON.stringify(body.data);
   const { rawBytes, gzipped, sha256 } = await gzipUtf8(serialized);
 
-  // Skip R2 write and revision bump when content hash & name are identical (saves R2 Class A ops)
+  // Skip D1 write and revision bump when content hash & name are identical (saves D1 row writes)
   if (sha256 === existing.contentSha256 && nextName === existing.name) {
     const quota = await getUserQuota(user.id);
     return {
@@ -100,6 +104,9 @@ export const PUT = defineHandler.withValidator({
     currentTotalRawBytes: currentQuota.usedRawBytes,
     nextRawBytes: rawBytes,
     replacingRawBytes: existing.rawBytes,
+    currentTotalGzipBytes: currentQuota.usedGzipBytes,
+    nextGzipBytes: gzipped.byteLength,
+    replacingGzipBytes: existing.gzipBytes,
     isCreating: false,
   });
   if (!quotaCheck.ok) {
@@ -107,21 +114,6 @@ export const PUT = defineHandler.withValidator({
   }
 
   const contentChanged = sha256 !== existing.contentSha256;
-  if (contentChanged) {
-    await storage.put(existing.r2Key, gzipped, {
-      httpMetadata: {
-        contentType: 'application/json; charset=utf-8',
-        contentEncoding: 'gzip',
-      },
-      customMetadata: {
-        userId: user.id,
-        projectId: existing.id,
-        appType: existing.appType,
-        sha256,
-      },
-    });
-  }
-
   const nextRevision = existing.revision + 1;
   const now = Date.now();
 
@@ -156,6 +148,46 @@ export const PUT = defineHandler.withValidator({
     );
   }
 
+  if (contentChanged) {
+    const gzipBase64 = uint8ArrayToBase64(gzipped);
+    try {
+      await db
+        .insert(projectBlobs)
+        .values({
+          projectId: existing.id,
+          gzipBase64,
+          updatedAt: now,
+        })
+        .onConflictDoUpdate({
+          target: projectBlobs.projectId,
+          set: {
+            gzipBase64,
+            updatedAt: now,
+          },
+        });
+    } catch (err) {
+      await db
+        .update(projects)
+        .set({
+          name: existing.name,
+          revision: existing.revision,
+          contentSha256: existing.contentSha256,
+          rawBytes: existing.rawBytes,
+          gzipBytes: existing.gzipBytes,
+          updatedAt: existing.updatedAt,
+        })
+        .where(
+          and(
+            eq(projects.id, existing.id),
+            eq(projects.userId, user.id),
+            eq(projects.revision, nextRevision),
+          ),
+        )
+        .catch(() => undefined);
+      throw err;
+    }
+  }
+
   const quota = await getUserQuota(user.id);
   return {
     project: toProjectDto(updated),
@@ -164,7 +196,7 @@ export const PUT = defineHandler.withValidator({
   };
 });
 
-/** Rename project metadata in D1 only (zero R2 write). */
+/** Rename project metadata only (zero payload blob read or write). */
 export const PATCH = defineHandler.withValidator({
   body: renameProjectBodySchema,
 })(async (c, { body }) => {
@@ -200,7 +232,7 @@ export const DELETE = defineHandler(async (c) => {
     return c.json({ error: 'プロジェクトが見つかりません。' }, 404);
   }
 
-  await storage.delete(existing.r2Key);
+  await db.delete(projectBlobs).where(eq(projectBlobs.projectId, existing.id));
   await db.delete(projects).where(and(eq(projects.id, existing.id), eq(projects.userId, user.id)));
 
   const quota = await getUserQuota(user.id);

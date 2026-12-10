@@ -6,8 +6,8 @@
 
 ## 1. Void Framework
 
-- 本プロジェクトは Cloudflare Workers 向けのフルスタック Vite フレームワーク **[Void](https://void.cloud)**（Vite+ + React + D1 + R2 + Better Auth）を使用しています。
-- Void の API・CLI・ルーティング仕様を確認する際は、`node_modules/void/docs/` 内の Markdown ドキュメント（`guide/quickstart.md`, `guide/auth.md`, `guide/database.md`, `guide/storage.md`, `reference/cli.md`）を参照してください。
+- 本プロジェクトは Cloudflare Workers 向けのフルスタック Vite フレームワーク **[Void](https://void.cloud)**（Vite+ + React + D1 + Better Auth）を使用しています。
+- Void の API・CLI・ルーティング仕様を確認する際は、`node_modules/void/docs/` 内の Markdown ドキュメント（`guide/quickstart.md`, `guide/auth.md`, `guide/database.md`, `reference/cli.md`）を参照してください。
 - スキーマ変更後は必ず `npm run db:generate`（`void db generate`）を実行し、生成された `db/migrations/` の SQL を確認・コミットしてください。
 
 ---
@@ -25,7 +25,7 @@
 
 - **Local-First & ソーシャルログインのみ**: パスワード認証・パスワード保存は一切行わず、GitHub / Google OAuth のみ提供します。未ログイン時でも `/api/me` は `200 { user: null, quota: null }` を返し、各エディタ（`/logic/`, `/analog/`）の起動を妨げないようにします。
 - **同一オリジン × 別 Worker パス分離**: `/logic/*` と `/analog/*` は別リポジトリの Worker へ Cloudflare Workers Routes で振り分けられるため、エディタへのリンクは通常の `<a href="/logic/">` / `<a href="/analog/">` を使用します。
-- **R2 圧迫防止ガードレール**: プロジェクト JSON は gzip 圧縮保存・SHA-256 一致時の書込スキップ・単一上限（5 MB / gzip 1 MB）・アカウント上限（50 件 / 合計 50 MB）を厳守します。
+- **D1 完結・容量保護ガードレール**: Workers Free + D1 無料枠ハードストップ内で安全に運用するため、`void/storage` (R2) は使用せず、プロジェクト JSON は gzip 圧縮＋Base64 化して専用テーブル `project_blobs` へ分離保存します（メタデータ一覧取得時にペイロードを読まない）。SHA-256 一致時の書込スキップ・単一上限（非圧縮 5 MB / gzip 512 KB）・アカウント上限（50 件 / 非圧縮合計 50 MB / gzip 合計 10 MB）を厳守します。
 
 ---
 

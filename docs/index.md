@@ -1,7 +1,7 @@
 ---
 type: index
 title: SchaltFlow Hub Knowledge Index
-description: SchaltFlow Suite 統合ハブ（ダッシュボード・OAuth 認証・D1＋R2 クラウド同期 API）の OKF ナレッジインデックス
+description: SchaltFlow Suite 統合ハブ（ダッシュボード・OAuth 認証・D1 クラウド同期 API）の OKF ナレッジインデックス
 tags: [index, okf, schaltflow, void, cloudflare, auth, sync]
 generated:
   by: agent/antigravity
@@ -14,9 +14,9 @@ generated:
 
 ## ドキュメント一覧
 
-| ファイル                             | `type`         | 概要                                                                                          |
-| :----------------------------------- | :------------- | :-------------------------------------------------------------------------------------------- |
-| [architecture.md](./architecture.md) | `architecture` | Void Framework 構成、D1/R2 スキーマ、クォータ設計、REST API コントラクト、Cloudflare 配信構成 |
+| ファイル                             | `type`         | 概要                                                                                       |
+| :----------------------------------- | :------------- | :----------------------------------------------------------------------------------------- |
+| [architecture.md](./architecture.md) | `architecture` | Void Framework 構成、D1 スキーマ、クォータ設計、REST API コントラクト、Cloudflare 配信構成 |
 
 ## 関連リソース
 

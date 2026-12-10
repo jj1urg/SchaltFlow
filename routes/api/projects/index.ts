@@ -1,13 +1,11 @@
-import { projects } from '@schema';
+import { projectBlobs, projects } from '@schema';
 import { defineHandler } from 'void';
 import { requireAuth } from 'void/auth';
-import { db } from 'void/db';
-import { storage } from 'void/storage';
+import { and, db, eq } from 'void/db';
 import { z } from 'zod';
-import { gzipUtf8 } from '../../../src/lib/compression';
+import { gzipUtf8, uint8ArrayToBase64 } from '../../../src/lib/compression';
 import { getUserQuota, listUserProjects, toProjectDto } from '../../../src/lib/projectService';
 import {
-  buildProjectR2Key,
   sanitizeProjectName,
   validateProjectPayloadSize,
   validateUserQuota,
@@ -58,6 +56,8 @@ export const POST = defineHandler.withValidator({
     currentCount: currentQuota.usedProjects,
     currentTotalRawBytes: currentQuota.usedRawBytes,
     nextRawBytes: rawBytes,
+    currentTotalGzipBytes: currentQuota.usedGzipBytes,
+    nextGzipBytes: gzipped.byteLength,
     isCreating: true,
   });
   if (!quotaCheck.ok) {
@@ -65,46 +65,40 @@ export const POST = defineHandler.withValidator({
   }
 
   const id = crypto.randomUUID();
-  const r2Key = buildProjectR2Key(user.id, body.appType, id);
   const now = Date.now();
   const name = sanitizeProjectName(body.name);
+  const gzipBase64 = uint8ArrayToBase64(gzipped);
 
-  await storage.put(r2Key, gzipped, {
-    httpMetadata: {
-      contentType: 'application/json; charset=utf-8',
-      contentEncoding: 'gzip',
-    },
-    customMetadata: {
+  const [created] = await db
+    .insert(projects)
+    .values({
+      id,
       userId: user.id,
-      projectId: id,
       appType: body.appType,
-      sha256,
-    },
-  });
+      name,
+      revision: 1,
+      contentSha256: sha256,
+      rawBytes,
+      gzipBytes: gzipped.byteLength,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .returning();
 
   try {
-    const [created] = await db
-      .insert(projects)
-      .values({
-        id,
-        userId: user.id,
-        appType: body.appType,
-        name,
-        revision: 1,
-        contentSha256: sha256,
-        rawBytes,
-        gzipBytes: gzipped.byteLength,
-        r2Key,
-        createdAt: now,
-        updatedAt: now,
-      })
-      .returning();
-
-    const quota = await getUserQuota(user.id);
-    return c.json({ project: toProjectDto(created), quota }, 201);
+    await db.insert(projectBlobs).values({
+      projectId: id,
+      gzipBase64,
+      updatedAt: now,
+    });
   } catch (err) {
-    // Clean up orphaned R2 object if D1 insert fails
-    await storage.delete(r2Key).catch(() => undefined);
+    await db
+      .delete(projects)
+      .where(and(eq(projects.id, id), eq(projects.userId, user.id)))
+      .catch(() => undefined);
     throw err;
   }
+
+  const quota = await getUserQuota(user.id);
+  return c.json({ project: toProjectDto(created), quota }, 201);
 });

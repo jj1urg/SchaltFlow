@@ -25,6 +25,7 @@ export default defineConfig({
       'docs/memo.md',
       '.void',
       '.void-wrangler.jsonc',
+      'void.lock.json',
       'db/migrations',
     ],
   },

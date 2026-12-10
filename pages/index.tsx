@@ -310,7 +310,7 @@ export default function HomePage({
               <span>クラウドプロジェクト管理</span>
             </h2>
             <p className="panel-desc">
-              D1 メタデータ＋R2 gzip 圧縮保存による軽量・高速な個人クラウド同期
+              Cloudflare D1（gzip 圧縮保存）による軽量・高速な個人クラウド同期
             </p>
           </div>
           {user && (
@@ -396,8 +396,14 @@ export default function HomePage({
                     />
                   </div>
                   <div className="quota-row">
-                    <span>R2 実保存サイズ (gzip): {formatBytes(quota.usedGzipBytes)}</span>
-                    <span>1 件上限: {formatBytes(quota.maxProjectRawBytes)}</span>
+                    <span>
+                      DB 実保存サイズ (gzip): {formatBytes(quota.usedGzipBytes)} /{' '}
+                      {formatBytes(quota.maxTotalGzipBytes)}
+                    </span>
+                    <span>
+                      1 件上限: {formatBytes(quota.maxProjectRawBytes)} (gzip{' '}
+                      {formatBytes(quota.maxProjectGzipBytes)})
+                    </span>
                   </div>
                 </div>
               )}

@@ -1,15 +1,15 @@
-import { projects } from '@schema';
+import { projectBlobs, projects } from '@schema';
 import { defineHandler } from 'void';
 import { requireAuth } from 'void/auth';
-import { db } from 'void/db';
-import { storage } from 'void/storage';
+import { and, db, eq } from 'void/db';
 import { z } from 'zod';
-import { getOwnedProject, getUserQuota, toProjectDto } from '../../../../src/lib/projectService';
 import {
-  buildProjectR2Key,
-  sanitizeProjectName,
-  validateUserQuota,
-} from '../../../../src/lib/quota';
+  getOwnedProject,
+  getProjectBlob,
+  getUserQuota,
+  toProjectDto,
+} from '../../../../src/lib/projectService';
+import { sanitizeProjectName, validateUserQuota } from '../../../../src/lib/quota';
 
 const duplicateBodySchema = z
   .object({
@@ -34,58 +34,53 @@ export const POST = defineHandler.withValidator({
     currentCount: currentQuota.usedProjects,
     currentTotalRawBytes: currentQuota.usedRawBytes,
     nextRawBytes: existing.rawBytes,
+    currentTotalGzipBytes: currentQuota.usedGzipBytes,
+    nextGzipBytes: existing.gzipBytes,
     isCreating: true,
   });
   if (!quotaCheck.ok) {
     return c.json({ error: quotaCheck.message, code: quotaCheck.code }, 403);
   }
 
-  const srcObj = await storage.get(existing.r2Key);
-  if (!srcObj) {
+  const srcBlob = await getProjectBlob(existing.id);
+  if (!srcBlob) {
     return c.json({ error: '複製元のプロジェクトデータ実体が見つかりません。' }, 404);
   }
 
   const id = crypto.randomUUID();
-  const r2Key = buildProjectR2Key(user.id, existing.appType, id);
   const name = sanitizeProjectName(body?.name ?? `${existing.name} (Copy)`);
   const now = Date.now();
-  const bytes = await srcObj.arrayBuffer();
 
-  await storage.put(r2Key, bytes, {
-    httpMetadata: {
-      contentType: 'application/json; charset=utf-8',
-      contentEncoding: 'gzip',
-    },
-    customMetadata: {
+  const [created] = await db
+    .insert(projects)
+    .values({
+      id,
       userId: user.id,
-      projectId: id,
       appType: existing.appType,
-      sha256: existing.contentSha256,
-    },
-  });
+      name,
+      revision: 1,
+      contentSha256: existing.contentSha256,
+      rawBytes: existing.rawBytes,
+      gzipBytes: existing.gzipBytes,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .returning();
 
   try {
-    const [created] = await db
-      .insert(projects)
-      .values({
-        id,
-        userId: user.id,
-        appType: existing.appType,
-        name,
-        revision: 1,
-        contentSha256: existing.contentSha256,
-        rawBytes: existing.rawBytes,
-        gzipBytes: existing.gzipBytes,
-        r2Key,
-        createdAt: now,
-        updatedAt: now,
-      })
-      .returning();
-
-    const quota = await getUserQuota(user.id);
-    return c.json({ project: toProjectDto(created), quota }, 201);
+    await db.insert(projectBlobs).values({
+      projectId: id,
+      gzipBase64: srcBlob.gzipBase64,
+      updatedAt: now,
+    });
   } catch (err) {
-    await storage.delete(r2Key).catch(() => undefined);
+    await db
+      .delete(projects)
+      .where(and(eq(projects.id, id), eq(projects.userId, user.id)))
+      .catch(() => undefined);
     throw err;
   }
+
+  const quota = await getUserQuota(user.id);
+  return c.json({ project: toProjectDto(created), quota }, 201);
 });

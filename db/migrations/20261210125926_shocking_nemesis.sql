@@ -1,3 +1,10 @@
+CREATE TABLE `project_blobs` (
+	`project_id` text PRIMARY KEY NOT NULL,
+	`gzip_base64` text NOT NULL,
+	`updated_at` integer NOT NULL,
+	FOREIGN KEY (`project_id`) REFERENCES `projects`(`id`) ON UPDATE no action ON DELETE cascade
+);
+--> statement-breakpoint
 CREATE TABLE `projects` (
 	`id` text PRIMARY KEY NOT NULL,
 	`user_id` text NOT NULL,
@@ -7,19 +14,17 @@ CREATE TABLE `projects` (
 	`content_sha256` text NOT NULL,
 	`raw_bytes` integer NOT NULL,
 	`gzip_bytes` integer NOT NULL,
-	`r2_key` text NOT NULL,
 	`created_at` integer NOT NULL,
 	`updated_at` integer NOT NULL,
 	FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
-CREATE UNIQUE INDEX `projects_r2_key_unique` ON `projects` (`r2_key`);--> statement-breakpoint
 CREATE INDEX `idx_projects_user_updated` ON `projects` (`user_id`,`updated_at`);--> statement-breakpoint
 CREATE INDEX `idx_projects_user_app` ON `projects` (`user_id`,`app_type`);--> statement-breakpoint
 CREATE TABLE `share_links` (
 	`id` text PRIMARY KEY NOT NULL,
 	`project_id` text NOT NULL,
-	`r2_snapshot_key` text NOT NULL,
+	`gzip_base64` text NOT NULL,
 	`created_at` integer NOT NULL,
 	`revoked_at` integer,
 	FOREIGN KEY (`project_id`) REFERENCES `projects`(`id`) ON UPDATE no action ON DELETE cascade
