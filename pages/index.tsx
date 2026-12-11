@@ -268,7 +268,7 @@ export default function HomePage({
             <div className="pill-list">
               <span className="tag-pill amber">IEC / JIS / IEEE</span>
               <span className="tag-pill">SVG / LaTeX / Typst</span>
-              <span className="tag-pill">90° Routing</span>
+              <span className="tag-pill">PWA</span>
             </div>
             <a href="/analog/" className="launch-btn analog">
               <span>SchaltFlow Analog を開く</span>
