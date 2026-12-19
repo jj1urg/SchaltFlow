@@ -1,0 +1,26 @@
+# SchaltFlow
+
+> SchaltFlow (SchaltFlow Suite) is a free, browser-based, local-first workbench for digital logic simulation, publication-quality electrical schematic editing with SPICE-style analog analysis, and behavioral Verilog / SystemVerilog discrete-event simulation.
+
+SchaltFlow runs directly in modern web browsers on desktop, tablet, and smartphone (PWA offline-capable) without requiring sign-up. Optional GitHub / Google OAuth sign-in enables encrypted cross-device project sync via Cloudflare D1.
+
+## Suite Applications
+
+- [SchaltFlow Suite Hub](https://schaltflow.arrow-xt.com/): Unified dashboard, app launcher, and optional cloud project sync hub.
+- [SchaltFlow Logic](https://schaltflow.arrow-xt.com/logic/): Real-time 4-state (`0`/`1`/`X`/`Z`) digital logic circuit simulator & GUI schematic editor with live hierarchical zoom, multi-bit bus & waveform viewer, and Verilog / SystemVerilog synthesis import (including ROM/RAM, `enum`, `struct`, `inout`, and packed/unpacked array ports).
+- [SchaltFlow Analog](https://schaltflow.arrow-xt.com/analog/): Publication-quality electrical & electronic schematic editor and MNA circuit simulator (DC operating point, AC Bode plot, Transient waveform, nonlinear diode/BJT/MOSFET/op-amp models, and controlled sources). Supports JIS/IEC, IEEE/ANSI, and legacy JIS symbol standards, sharp 90° orthogonal routing, and SVG / PNG / LaTeX (`CircuiTikZ`) / Typst (`zap`) export.
+- [SchaltFlow Digital](https://schaltflow.arrow-xt.com/digital/): Browser-first behavioral Verilog / SystemVerilog discrete-event simulator (IEEE 1364 stratified event queue, 4-state vectors, `generate`/`genvar`, `fork..join`, multi-driver `inout` tri-state bus, functions/tasks, `$strobe`/`$monitor`, VCD export) with read-only time-travel live visualization (Hierarchy Block Diagram, Process & Register Dataflow, and FSM State Transition Diagram synced to the waveform cursor).
+
+## Key Characteristics
+
+- **Local-First & Free**: Full simulation and export features work locally in the browser with zero account requirement.
+- **PWA Offline Support**: Each app (`/logic/`, `/analog/`, `/digital/`) is an independently scoped Progressive Web App.
+- **Cross-Device Ergonomics**: Supports mouse, trackpad, and touch gestures (pinch zoom, pan) across PC, iPad, and mobile.
+- **Languages**: Japanese UI (`ja`) with standard international engineering notation and Verilog / SystemVerilog / LaTeX / Typst interoperability.
+
+## Source Repositories (GitHub)
+
+- [SchaltFlow Hub](https://github.com/jj1urg/SchaltFlow)
+- [SchaltFlow Logic](https://github.com/jj1urg/SchaltFlow-Logic)
+- [SchaltFlow Analog](https://github.com/jj1urg/SchaltFlow-Analog)
+- [SchaltFlow Digital](https://github.com/jj1urg/SchaltFlow-Digital)

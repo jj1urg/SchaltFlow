@@ -4,6 +4,17 @@
 
 ---
 
+## 2026-12-20 — v0.3-r0.0 SchaltFlow Digital 有効化＆検索エンジン・AI 検索向け SEO 対応
+
+### 実施内容
+
+- **SchaltFlow Digital (`/digital/`) の有効化** (`src/lib/apps.ts`, `pages/index.tsx`, `pages/layout.tsx`, `src/styles.css`, `tests/hub.test.ts`):
+  - ダッシュボードの `SchaltFlow Digital` カードを正式有効化し、ヘッダーナビ・スマホ下部クイック切替ドック・クラウドプロジェクト一覧のアプリ種別フィルタ（`Digital`）および紫アクセントのバッジ／起動ボタンに対応しました。
+- **検索エンジン・AI 検索向け SEO / GEO 対応** (`public/robots.txt`, `public/sitemap.xml`, `public/llms.txt`, `void.config.ts`, `tests/hub.test.ts`):
+  - `/robots.txt`・`/sitemap.xml`（4 アプリ全 URL 網羅）・`/llms.txt`（AI クローラー向け Markdown 概要）を設置し、`<link rel="canonical">` および JSON-LD 構造化データ（`WebSite` + `SoftwareApplication`）を追加しました。
+
+---
+
 ## 2026-12-11 — v0.2-r0.2 アプリカードのタグ表示を統一（Logic / Analog 双方に `PWA`）
 
 ### 実施内容

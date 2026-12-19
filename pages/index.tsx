@@ -17,15 +17,19 @@ import {
 } from 'lucide-react';
 import { auth } from 'void/client';
 import {
-  type AppType,
+  filterHubProjects,
+  getAppUiMeta,
+  HUB_APPS,
+  HUB_FILTER_TABS,
+  type HubFilterKind,
+} from '../src/lib/apps';
+import {
   formatBytes,
   getAppEditorUrl,
   type ProjectMetaDto,
   type QuotaSummary,
 } from '../src/lib/quota';
 import type { Props } from './index.server';
-
-type FilterKind = 'all' | 'logic' | 'analog';
 
 function formatTimestamp(ms: number): string {
   try {
@@ -49,7 +53,7 @@ export default function HomePage({
   const [user, setUser] = useState(initialUser);
   const [projects, setProjects] = useState<ProjectMetaDto[]>(initialProjects);
   const [quota, setQuota] = useState<QuotaSummary | null>(initialQuota);
-  const [filter, setFilter] = useState<FilterKind>('all');
+  const [filter, setFilter] = useState<HubFilterKind>('all');
   const [search, setSearch] = useState('');
   const [authLoading, setAuthLoading] = useState<'github' | 'google' | 'signout' | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -58,14 +62,10 @@ export default function HomePage({
   const [editingName, setEditingName] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const filteredProjects = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return projects.filter((p) => {
-      if (filter !== 'all' && p.appType !== filter) return false;
-      if (q && !p.name.toLowerCase().includes(q)) return false;
-      return true;
-    });
-  }, [projects, filter, search]);
+  const filteredProjects = useMemo(
+    () => filterHubProjects(projects, filter, search),
+    [projects, filter, search],
+  );
 
   const handleSocialSignIn = async (provider: 'github' | 'google') => {
     setErrorMsg(null);
@@ -211,7 +211,7 @@ export default function HomePage({
           <Cloud size={13} />
           SchaltFlow Suite Hub
         </span>
-        <h1 className="hero-title">論理回路・電気回路図を、ひとつのワークベンチで。</h1>
+        <h1 className="hero-title">論理回路・電気回路図・HDL 検証を、ひとつのワークベンチで。</h1>
         <p className="hero-sub">
           未ログインでもローカル保存・PWA でそのまま全機能が使えます。GitHub / Google
           でサインインすると、PC・iPad・スマートフォン間でプロジェクトを安全にクラウド同期できます。
@@ -221,83 +221,39 @@ export default function HomePage({
       {/* App Launcher */}
       <section aria-label="アプリケーション一覧">
         <div className="apps-grid">
-          <article className="app-card logic">
-            <div className="app-card-head">
-              <div className="app-card-title-row">
-                <div className="app-icon-box logic">
-                  <Cpu size={20} />
-                </div>
-                <div>
-                  <h2>SchaltFlow Logic</h2>
-                  <div className="app-path">/logic/</div>
-                </div>
-              </div>
-            </div>
-            <p>
-              4 値信号 (0/1/X/Z)
-              のリアルタイム可視化・階層ライブ拡大表示・波形タイムチャート・Verilog / SystemVerilog
-              インポートに対応したモダン論理回路シミュレータ。
-            </p>
-            <div className="pill-list">
-              <span className="tag-pill green">4-State (0/1/X/Z)</span>
-              <span className="tag-pill">Verilog / SV</span>
-              <span className="tag-pill">PWA</span>
-            </div>
-            <a href="/logic/" className="launch-btn logic">
-              <span>SchaltFlow Logic を開く</span>
-              <ArrowUpRight size={15} />
-            </a>
-          </article>
-
-          <article className="app-card analog">
-            <div className="app-card-head">
-              <div className="app-card-title-row">
-                <div className="app-icon-box analog">
-                  <Activity size={20} />
-                </div>
-                <div>
-                  <h2>SchaltFlow Analog</h2>
-                  <div className="app-path">/analog/</div>
+          {HUB_APPS.map((app) => (
+            <article key={app.id} className={`app-card ${app.id}`}>
+              <div className="app-card-head">
+                <div className="app-card-title-row">
+                  <div className={`app-icon-box ${app.id}`}>
+                    {app.id === 'logic' ? (
+                      <Cpu size={20} />
+                    ) : app.id === 'analog' ? (
+                      <Activity size={20} />
+                    ) : (
+                      <Terminal size={20} />
+                    )}
+                  </div>
+                  <div>
+                    <h2>{app.name}</h2>
+                    <div className="app-path">{app.path}</div>
+                  </div>
                 </div>
               </div>
-            </div>
-            <p>
-              論文・講義資料品質の電気・電子回路図エディタ。IEC / JIS・IEEE / ANSI
-              規格記号切替、シャープ 90° 自動配線、SVG / PNG / CircuiTikZ / Typst 出力に対応。
-            </p>
-            <div className="pill-list">
-              <span className="tag-pill amber">IEC / JIS / IEEE</span>
-              <span className="tag-pill">SVG / LaTeX / Typst</span>
-              <span className="tag-pill">PWA</span>
-            </div>
-            <a href="/analog/" className="launch-btn analog">
-              <span>SchaltFlow Analog を開く</span>
-              <ArrowUpRight size={15} />
-            </a>
-          </article>
-
-          <article className="app-card upcoming">
-            <div className="app-card-head">
-              <div className="app-card-title-row">
-                <div className="app-icon-box digital">
-                  <Terminal size={20} />
-                </div>
-                <div>
-                  <h2>SchaltFlow Digital</h2>
-                  <div className="app-path">/digital/ · Coming Soon</div>
-                </div>
+              <p>{app.description}</p>
+              <div className="pill-list">
+                {app.pills.map((pill) => (
+                  <span key={pill.label} className={`tag-pill${pill.tone ? ` ${pill.tone}` : ''}`}>
+                    {pill.label}
+                  </span>
+                ))}
               </div>
-            </div>
-            <p>
-              Rust 製離散イベント HDL シミュレータ＆波形シーク ×
-              回路図タイムトラベル検証ツール（将来構想）。
-            </p>
-            <div className="pill-list">
-              <span className="tag-pill">Rust + WASM</span>
-              <span className="tag-pill">VCD Time-Travel</span>
-            </div>
-            <span className="launch-btn disabled">開発予定</span>
-          </article>
+              <a href={app.href} className={`launch-btn ${app.id}`}>
+                <span>{app.ctaLabel}</span>
+                <ArrowUpRight size={15} />
+              </a>
+            </article>
+          ))}
         </div>
       </section>
 
@@ -411,13 +367,7 @@ export default function HomePage({
 
             <div className="projects-toolbar">
               <div className="filter-tabs" role="tablist" aria-label="アプリ種別フィルタ">
-                {(
-                  [
-                    ['all', 'すべて'],
-                    ['logic', 'Logic'],
-                    ['analog', 'Analog'],
-                  ] as const
-                ).map(([key, label]) => (
+                {HUB_FILTER_TABS.map(([key, label]) => (
                   <button
                     key={key}
                     type="button"
@@ -460,7 +410,8 @@ export default function HomePage({
                     : '条件に一致するプロジェクトが見つかりません。'}
                 </p>
                 <p style={{ margin: 0, fontSize: 12.5 }}>
-                  上部のカードから SchaltFlow Logic または Analog を開いて編集・同期を始められます。
+                  上部のカードから SchaltFlow Logic・Analog・Digital
+                  を開いて編集・同期を始められます。
                 </p>
               </div>
             ) : (
@@ -468,25 +419,13 @@ export default function HomePage({
                 {filteredProjects.map((proj) => {
                   const isEditing = editingId === proj.id;
                   const isBusy = busyId === proj.id;
-                  const appBadgeClass =
-                    proj.appType === 'logic'
-                      ? 'green'
-                      : proj.appType === 'analog'
-                        ? 'amber'
-                        : 'blue';
-                  const appLabel: Record<AppType, string> = {
-                    logic: 'Logic',
-                    analog: 'Analog',
-                    digital: 'Digital',
-                  };
+                  const uiMeta = getAppUiMeta(proj.appType);
 
                   return (
                     <div key={proj.id} className="project-row">
                       <div className="project-meta">
                         <div className="project-name-line">
-                          <span className={`tag-pill ${appBadgeClass}`}>
-                            {appLabel[proj.appType]}
-                          </span>
+                          <span className={`tag-pill ${uiMeta.badgeClass}`}>{uiMeta.label}</span>
                           {isEditing ? (
                             <input
                               className="rename-input"
@@ -537,7 +476,7 @@ export default function HomePage({
                           <>
                             <a
                               href={getAppEditorUrl(proj.appType, proj.id)}
-                              className={`mini-btn project-open-btn ${proj.appType === 'analog' ? 'open-analog' : 'open-logic'}`}
+                              className={`mini-btn project-open-btn ${uiMeta.openBtnClass}`}
                             >
                               <span>エディタで開く</span>
                               <ArrowUpRight size={13} />

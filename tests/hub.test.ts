@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
+import { filterHubProjects, HUB_APPS, HUB_FILTER_TABS, getAppUiMeta } from '../src/lib/apps';
 import {
   base64ToUint8Array,
   gunzipBase64ToUtf8,
@@ -98,6 +101,8 @@ describe('D1 Quota Guardrails & Helpers', () => {
   it('builds editor URLs, sanitized names, and byte labels', () => {
     expect(getAppEditorUrl('logic')).toBe('/logic/');
     expect(getAppEditorUrl('analog', 'proj-123')).toBe('/analog/?project=proj-123');
+    expect(getAppEditorUrl('digital')).toBe('/digital/');
+    expect(getAppEditorUrl('digital', 'proj-456')).toBe('/digital/?project=proj-456');
     expect(sanitizeProjectName('   My   Circuit \n Name  ')).toBe('My Circuit Name');
     expect(sanitizeProjectName('   ')).toBe('Untitled Project');
     expect(formatBytes(0)).toBe('0 B');
@@ -156,5 +161,49 @@ describe('Version & Feedback Helpers', () => {
     expect(body).toContain('OS / Browser: macOS / Chrome');
     expect(body).toContain('1440x900 (landscape, DPR 2x)');
     expect(body).not.toContain('131.0.0.0');
+  });
+});
+
+describe('Hub App Registry & Digital Integration', () => {
+  it('activates SchaltFlow Digital alongside Logic and Analog with filter support', () => {
+    expect(HUB_APPS.map((a) => a.id)).toEqual(['logic', 'analog', 'digital']);
+    const digitalApp = HUB_APPS.find((a) => a.id === 'digital');
+    expect(digitalApp).toBeDefined();
+    expect(digitalApp?.href).toBe('/digital/');
+    expect(HUB_FILTER_TABS.map(([id]) => id)).toEqual(['all', 'logic', 'analog', 'digital']);
+
+    expect(getAppUiMeta('digital')).toEqual({
+      label: 'Digital',
+      badgeClass: 'purple',
+      openBtnClass: 'open-digital',
+    });
+
+    const sampleProjects = [
+      { id: '1', appType: 'logic' as const, name: 'TD4 CPU' },
+      { id: '2', appType: 'analog' as const, name: 'Inverting Amp' },
+      { id: '3', appType: 'digital' as const, name: 'Traffic FSM' },
+    ];
+    expect(filterHubProjects(sampleProjects, 'digital', '').map((p) => p.id)).toEqual(['3']);
+    expect(filterHubProjects(sampleProjects, 'all', 'fsm').map((p) => p.id)).toEqual(['3']);
+  });
+
+  it('publishes robots.txt, sitemap.xml, and llms.txt covering all Suite apps for search and AI crawlers', () => {
+    const publicDir = resolve(process.cwd(), 'public');
+    const robots = readFileSync(resolve(publicDir, 'robots.txt'), 'utf-8');
+    expect(robots).toContain('Allow: /');
+    expect(robots).toContain('Disallow: /api/');
+    expect(robots).toContain('Sitemap: https://schaltflow.arrow-xt.com/sitemap.xml');
+
+    const sitemap = readFileSync(resolve(publicDir, 'sitemap.xml'), 'utf-8');
+    expect(sitemap).toContain('<loc>https://schaltflow.arrow-xt.com/</loc>');
+    expect(sitemap).toContain('<loc>https://schaltflow.arrow-xt.com/logic/</loc>');
+    expect(sitemap).toContain('<loc>https://schaltflow.arrow-xt.com/analog/</loc>');
+    expect(sitemap).toContain('<loc>https://schaltflow.arrow-xt.com/digital/</loc>');
+
+    const llms = readFileSync(resolve(publicDir, 'llms.txt'), 'utf-8');
+    expect(llms).toContain('# SchaltFlow');
+    expect(llms).toContain('https://schaltflow.arrow-xt.com/logic/');
+    expect(llms).toContain('https://schaltflow.arrow-xt.com/analog/');
+    expect(llms).toContain('https://schaltflow.arrow-xt.com/digital/');
   });
 });

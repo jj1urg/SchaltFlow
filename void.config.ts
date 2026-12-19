@@ -20,8 +20,14 @@ export default defineConfig({
       {
         name: 'description',
         content:
-          'SchaltFlow Logic（論理回路シミュレータ）・SchaltFlow Analog（出版品質電気回路図エディタ）を統合管理するダッシュボード＆任意クラウド同期ハブ。',
+          'SchaltFlow Logic（論理回路シミュレータ）・SchaltFlow Analog（出版品質電気回路図エディタ）・SchaltFlow Digital（ビヘイビア HDL シミュレータ）を統合管理するダッシュボード＆任意クラウド同期ハブ。',
       },
+      {
+        name: 'keywords',
+        content:
+          'SchaltFlow,論理回路シミュレータ,電気回路図エディタ,Verilog,SystemVerilog,CircuiTikZ,Typst,SPICE,FSM,波形ビューア,PWA',
+      },
+      { name: 'robots', content: 'index, follow' },
       { name: 'theme-color', content: '#0b1120' },
       { name: 'mobile-web-app-capable', content: 'yes' },
       { name: 'apple-mobile-web-app-capable', content: 'yes' },
@@ -35,7 +41,7 @@ export default defineConfig({
       {
         property: 'og:description',
         content:
-          'デジタル論理回路シミュレータ (Logic) と出版品質電気回路図エディタ (Analog) の統合ダッシュボード＆クラウド同期ハブ。',
+          '論理回路シミュレータ (Logic)・出版品質電気回路図エディタ (Analog)・ビヘイビア HDL シミュレータ (Digital) の統合ダッシュボード＆クラウド同期ハブ。',
       },
       {
         property: 'og:image',
@@ -53,7 +59,7 @@ export default defineConfig({
       {
         name: 'twitter:description',
         content:
-          'デジタル論理回路シミュレータ (Logic) と出版品質電気回路図エディタ (Analog) の統合ダッシュボード＆クラウド同期ハブ。',
+          '論理回路シミュレータ (Logic)・出版品質電気回路図エディタ (Analog)・ビヘイビア HDL シミュレータ (Digital) の統合ダッシュボード＆クラウド同期ハブ。',
       },
       {
         name: 'twitter:image',
@@ -61,14 +67,64 @@ export default defineConfig({
       },
     ],
     link: [
+      { rel: 'canonical', href: 'https://schaltflow.arrow-xt.com/' },
       { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
       { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' },
       { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/icon-192.png' },
       { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
     ],
+    script: [
+      {
+        type: 'application/ld+json',
+        innerHTML: JSON.stringify({
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'WebSite',
+              name: 'SchaltFlow',
+              alternateName: 'SchaltFlow Suite',
+              url: 'https://schaltflow.arrow-xt.com/',
+              inLanguage: ['ja', 'en'],
+              description:
+                '論理回路シミュレータ (SchaltFlow Logic)・出版品質電気回路図エディタ＆アナログシミュレータ (SchaltFlow Analog)・ビヘイビア Verilog/SystemVerilog シミュレータ (SchaltFlow Digital) を統合したブラウザ完結ワークベンチ。',
+            },
+            {
+              '@type': 'SoftwareApplication',
+              name: 'SchaltFlow',
+              applicationCategory: 'DeveloperApplication',
+              operatingSystem: 'Web, iOS, Android, macOS, Windows, Linux',
+              url: 'https://schaltflow.arrow-xt.com/',
+              offers: {
+                '@type': 'Offer',
+                price: '0',
+                priceCurrency: 'JPY',
+              },
+              sameAs: [
+                'https://github.com/jj1urg/SchaltFlow',
+                'https://github.com/jj1urg/SchaltFlow-Logic',
+                'https://github.com/jj1urg/SchaltFlow-Analog',
+                'https://github.com/jj1urg/SchaltFlow-Digital',
+              ],
+            },
+          ],
+        }),
+      },
+    ],
   },
   routing: {
     headers: {
+      '/robots.txt': [
+        'Content-Type: text/plain; charset=utf-8',
+        'Cache-Control: public, max-age=3600',
+      ],
+      '/sitemap.xml': [
+        'Content-Type: application/xml; charset=utf-8',
+        'Cache-Control: public, max-age=3600',
+      ],
+      '/llms.txt': [
+        'Content-Type: text/markdown; charset=utf-8',
+        'Cache-Control: public, max-age=3600',
+      ],
       '/favicon.svg': ['Content-Type: image/svg+xml', 'Cache-Control: public, max-age=86400'],
       '/favicon-32.png': ['Content-Type: image/png', 'Cache-Control: public, max-age=86400'],
       '/icon-192.png': ['Content-Type: image/png', 'Cache-Control: public, max-age=86400'],

@@ -135,6 +135,11 @@ input {
   color: #fbbf24;
 }
 
+.nav-link.digital:hover {
+  border-color: rgba(167, 139, 250, 0.48);
+  color: #c4b5fd;
+}
+
 .icon-btn {
   display: inline-flex;
   align-items: center;
@@ -235,6 +240,10 @@ input {
 
 .app-card.analog:hover {
   border-color: rgba(245, 158, 11, 0.65);
+}
+
+.app-card.digital:hover {
+  border-color: rgba(167, 139, 250, 0.65);
 }
 
 .app-card.upcoming {
@@ -341,6 +350,12 @@ input {
   border-color: rgba(56, 189, 248, 0.3);
 }
 
+.tag-pill.purple {
+  background: rgba(167, 139, 250, 0.14);
+  color: #c4b5fd;
+  border-color: rgba(167, 139, 250, 0.35);
+}
+
 .launch-btn {
   display: inline-flex;
   align-items: center;
@@ -371,6 +386,15 @@ input {
 
 .launch-btn.analog:hover {
   background: #f59e0b;
+}
+
+.launch-btn.digital {
+  background: #7c3aed;
+  color: #ffffff;
+}
+
+.launch-btn.digital:hover {
+  background: #8b5cf6;
 }
 
 .launch-btn.disabled {
@@ -724,6 +748,12 @@ input {
   color: #fbbf24;
 }
 
+.mini-btn.open-digital {
+  background: rgba(167, 139, 250, 0.16);
+  border-color: rgba(167, 139, 250, 0.48);
+  color: #c4b5fd;
+}
+
 .mini-btn.danger:hover:not(:disabled) {
   border-color: var(--accent-red);
   color: #fca5a5;
@@ -840,7 +870,8 @@ input {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .apps-grid .app-card.upcoming {
+  .apps-grid .app-card.upcoming,
+  .apps-grid .app-card.digital {
     grid-column: 1 / -1;
   }
 
@@ -962,7 +993,7 @@ input {
   .filter-tabs {
     width: 100%;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
   }
 
   .filter-btn {
@@ -1034,7 +1065,7 @@ input {
 
   .mobile-bottom-dock {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     position: fixed;
     left: 0;
     right: 0;
@@ -1077,6 +1108,10 @@ input {
   .dock-item.analog {
     color: #fcd34d;
   }
+
+  .dock-item.digital {
+    color: #c4b5fd;
+  }
 }
 
 /* --- Smartphone Landscape (Short Viewport) --- */
@@ -1103,7 +1138,8 @@ input {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .apps-grid .app-card.upcoming {
+  .apps-grid .app-card.upcoming,
+  .apps-grid .app-card.digital {
     grid-column: 1 / -1;
   }
 

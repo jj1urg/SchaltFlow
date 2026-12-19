@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://schaltflow.arrow-xt.com/sitemap.xml

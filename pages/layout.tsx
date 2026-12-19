@@ -1,5 +1,5 @@
 import React from 'react';
-import { Activity, Cpu, MessageSquarePlus, Workflow } from 'lucide-react';
+import { Activity, Cpu, MessageSquarePlus, Terminal, Workflow } from 'lucide-react';
 import { buildFeedbackIssueUrl } from '../src/lib/feedback';
 import { APP_VERSION } from '../src/lib/version';
 import '../src/styles.css';
@@ -41,6 +41,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <a href="/analog/" className="nav-link analog">
               <Activity size={15} />
               <span className="nav-label">Analog</span>
+            </a>
+            <a href="/digital/" className="nav-link digital">
+              <Terminal size={15} />
+              <span className="nav-label">Digital</span>
             </a>
             <button
               type="button"
@@ -87,6 +91,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="/analog/" className="dock-item analog">
           <Activity size={18} />
           <span>Analog</span>
+        </a>
+        <a href="/digital/" className="dock-item digital">
+          <Terminal size={18} />
+          <span>Digital</span>
         </a>
       </nav>
     </div>
