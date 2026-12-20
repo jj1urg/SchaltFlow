@@ -4,6 +4,15 @@
 
 ---
 
+## 2026-12-21 — v0.3-r0.1 OGP 画像を 3 アプリ（Logic / Analog / Digital）対応デザインへ刷新
+
+### 実施内容
+
+- **OGP 画像刷新** (`public/og-image.png`, `void.config.ts`):
+  - Hub の OGP 画像（1200×630）を Logic・Analog・Digital の 3 アプリカード＋クラウド同期 3 行構成へ更新し、`og:image` / `twitter:image` のキャッシュバストクエリを `?v=2` へ更新しました。
+
+---
+
 ## 2026-12-20 — v0.3-r0.0 SchaltFlow Digital 有効化＆検索エンジン・AI 検索向け SEO 対応
 
 ### 実施内容

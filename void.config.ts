@@ -45,7 +45,7 @@ export default defineConfig({
       },
       {
         property: 'og:image',
-        content: 'https://schaltflow.arrow-xt.com/og-image.png?v=1',
+        content: 'https://schaltflow.arrow-xt.com/og-image.png?v=2',
       },
       { property: 'og:image:type', content: 'image/png' },
       { property: 'og:image:width', content: '1200' },
@@ -63,7 +63,7 @@ export default defineConfig({
       },
       {
         name: 'twitter:image',
-        content: 'https://schaltflow.arrow-xt.com/og-image.png?v=1',
+        content: 'https://schaltflow.arrow-xt.com/og-image.png?v=2',
       },
     ],
     link: [
