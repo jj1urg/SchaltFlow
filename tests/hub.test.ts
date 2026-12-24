@@ -220,4 +220,23 @@ describe('Hub App Registry & Digital Integration', () => {
     expect(voidConfig).toContain("content: 'aQAd_GHa8bAl8W_BLFScuX7P1tc7MhinZXmnnYqBRIU'");
     expect(voidConfig).toContain("'/google0ddfd3527e927ff6.html'");
   });
+
+  it('optimizes SEO title, JSON-LD structured data for all Suite apps, and OGP image size', () => {
+    const voidConfig = readFileSync(resolve(process.cwd(), 'void.config.ts'), 'utf-8');
+    expect(voidConfig).toContain(
+      "title: 'SchaltFlow — 無料オンライン論理回路・電気回路図・Verilog シミュレータ'",
+    );
+    expect(voidConfig).toContain('isAccessibleForFree: true');
+    expect(voidConfig).toContain('featureList:');
+    expect(voidConfig).toContain("'@id': 'https://schaltflow.arrow-xt.com/logic/#software'");
+    expect(voidConfig).toContain("'@id': 'https://schaltflow.arrow-xt.com/analog/#software'");
+    expect(voidConfig).toContain("'@id': 'https://schaltflow.arrow-xt.com/digital/#software'");
+    expect(voidConfig).toContain('https://schaltflow.arrow-xt.com/og-image.png?v=3');
+
+    const ogPng = readFileSync(resolve(process.cwd(), 'public', 'og-image.png'));
+    expect(ogPng.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))).toBe(true);
+    expect(ogPng.readUInt32BE(16)).toBe(1200);
+    expect(ogPng.readUInt32BE(20)).toBe(630);
+    expect(ogPng.byteLength).toBeLessThan(400 * 1024);
+  });
 });

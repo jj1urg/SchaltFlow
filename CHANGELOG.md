@@ -4,6 +4,20 @@
 
 ---
 
+## 2026-12-24 — v0.3-r0.3 SEO メタデータ・JSON-LD 構造化データ拡充および OGP 画像軽量化
+
+### 実施内容
+
+- **`<title>`・`<meta description>`・OGP テキスト最適化** (`void.config.ts`, `public/sitemap.xml`, `tests/hub.test.ts`):
+  - 検索結果での視認性と日本語検索キーワード適合を高めるため、`<title>`・`og:title`・`twitter:title` および各種 description を「無料・オンライン・論理回路・電気回路図・Verilog シミュレータ」訴求へ刷新しました。
+  - `og:locale:alternate` (`en_US`) を追加し、`og:image` / `twitter:image` のキャッシュバストクエリを `?v=3` へ更新、`sitemap.xml` の `/` `lastmod` を `2026-12-24` に更新しました。
+- **JSON-LD 構造化データ拡充** (`void.config.ts`):
+  - `WebSite` + `SoftwareApplication`（`isAccessibleForFree`, `license`, `screenshot`, `featureList`, `hasPart`）に加え、Logic / Analog / Digital の 3 子アプリを個別 `SoftwareApplication` ノードとして `@graph` へ追加しました。
+- **OGP 画像軽量化** (`public/og-image.png`, `tests/hub.test.ts`):
+  - 1200×630 PNG の視認性を保ったまま 911 KB → 269 KB（約 70% 削減）へ最適化し、解像度・サイズ上限をテストで検証するようにしました。
+
+---
+
 ## 2026-12-24 — v0.3-r0.2 Google Search Console 所有権確認（HTML ファイル＋メタタグ）を追加
 
 ### 実施内容
