@@ -206,4 +206,18 @@ describe('Hub App Registry & Digital Integration', () => {
     expect(llms).toContain('https://schaltflow.arrow-xt.com/analog/');
     expect(llms).toContain('https://schaltflow.arrow-xt.com/digital/');
   });
+
+  it('publishes Google Search Console verification file and meta tag configuration', () => {
+    const verificationHtml = readFileSync(
+      resolve(process.cwd(), 'public', 'google0ddfd3527e927ff6.html'),
+      'utf-8',
+    );
+    const expectedToken = 'google-site-verification: google0ddfd3527e927ff6.html';
+    expect(verificationHtml.trim()).toBe(expectedToken);
+
+    const voidConfig = readFileSync(resolve(process.cwd(), 'void.config.ts'), 'utf-8');
+    expect(voidConfig).toContain("name: 'google-site-verification'");
+    expect(voidConfig).toContain("content: 'aQAd_GHa8bAl8W_BLFScuX7P1tc7MhinZXmnnYqBRIU'");
+    expect(voidConfig).toContain("'/google0ddfd3527e927ff6.html'");
+  });
 });

@@ -4,6 +4,16 @@
 
 ---
 
+## 2026-12-24 — v0.3-r0.2 Google Search Console 所有権確認（HTML ファイル＋メタタグ）を追加
+
+### 実施内容
+
+- **Google Search Console 所有権確認対応** (`public/google0ddfd3527e927ff6.html`, `void.config.ts`, `tests/hub.test.ts`):
+  - Google Search Console 用の所有権確認 HTML ファイルを `public/` 配下へ配置し、`void.config.ts` の `routing.headers` に `Content-Type: text/html; charset=utf-8` 配信ヘッダを追加しました。
+  - `void.config.ts` の `head.meta` に `<meta name="google-site-verification" ... />` を追加し、ユニットテストでファイルおよび設定の整合性を検証するようにしました。
+
+---
+
 ## 2026-12-21 — v0.3-r0.1 OGP 画像を 3 アプリ（Logic / Analog / Digital）対応デザインへ刷新
 
 ### 実施内容

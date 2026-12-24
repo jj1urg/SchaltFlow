@@ -28,6 +28,10 @@ export default defineConfig({
           'SchaltFlow,論理回路シミュレータ,電気回路図エディタ,Verilog,SystemVerilog,CircuiTikZ,Typst,SPICE,FSM,波形ビューア,PWA',
       },
       { name: 'robots', content: 'index, follow' },
+      {
+        name: 'google-site-verification',
+        content: 'aQAd_GHa8bAl8W_BLFScuX7P1tc7MhinZXmnnYqBRIU',
+      },
       { name: 'theme-color', content: '#0b1120' },
       { name: 'mobile-web-app-capable', content: 'yes' },
       { name: 'apple-mobile-web-app-capable', content: 'yes' },
@@ -123,6 +127,10 @@ export default defineConfig({
       ],
       '/llms.txt': [
         'Content-Type: text/markdown; charset=utf-8',
+        'Cache-Control: public, max-age=3600',
+      ],
+      '/google0ddfd3527e927ff6.html': [
+        'Content-Type: text/html; charset=utf-8',
         'Cache-Control: public, max-age=3600',
       ],
       '/favicon.svg': ['Content-Type: image/svg+xml', 'Cache-Control: public, max-age=86400'],
